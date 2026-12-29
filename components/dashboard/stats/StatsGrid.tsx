@@ -1,11 +1,31 @@
 import StatsCard from "./StatsCard";
-import { statsData, type StatItem } from "./stats-data";
+import { statsData, type StatItem, type StatKey } from "./stats-data";
+import { cookies } from "next/headers";
 
-interface StatsGridProps {
-  items?: StatItem[];
-}
+export default async function StatsGrid({ role }: { role: string }) {
+  const cookieStore = await cookies();
+  const token = cookieStore.get("token")?.value;
 
-export default function StatsGrid({ items = statsData }: StatsGridProps) {
+  const res = await fetch(
+    `${process.env.NEXT_PUBLIC_API_URL}/admin-dashboard/stats`,
+    {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    },
+  );
+
+  if (!res.ok) {
+    throw new Error(`Failed to load stats (${res.status})`);
+  }
+
+  const result: { data: Record<StatKey, number | string | null> } =
+    await res.json();
+
+  const statsWithValues: StatItem[] = statsData.map((stat) => ({
+    ...stat,
+    value: Number(result.data[stat.id] ?? 0),
+  }));
+
   return (
     <section aria-labelledby="stats-heading" className="w-full">
       <div className="mb-5">
@@ -18,8 +38,8 @@ export default function StatsGrid({ items = statsData }: StatsGridProps) {
       </div>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 xl:grid-cols-4">
-        {items.map(({ id, ...item }) => (
-          <StatsCard key={id} {...item} />
+        {statsWithValues.map((item) => (
+          <StatsCard key={item.id} {...item} />
         ))}
       </div>
     </section>

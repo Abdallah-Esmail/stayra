@@ -1,22 +1,14 @@
-import BookingForm from "@/components/BookingForm";
-import RoomGallery from "@/components/RoomGallery";
-import { roomsData } from "@/public/assets";
-import { ArrowLeft, Star } from "lucide-react";
+import BookingForm from "@/components/roomDetails/BookingForm";
+import RoomGallery from "@/components/roomDetails/RoomGallery";
+import { Room } from "@/types/room.type";
+import { handleApiError } from "@/utils/handleApiError";
+import { ArrowLeft } from "lucide-react";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 type RoomPageProps = {
   params: Promise<{ id: string }>;
 };
-
-function findRoom(id: string) {
-  return roomsData.find((room) => room._id === id);
-}
-
-export function generateStaticParams() {
-  return roomsData.map((room) => ({ id: room._id }));
-}
 
 export default function SingleRoom({ params }: RoomPageProps) {
   return (
@@ -30,14 +22,14 @@ export default function SingleRoom({ params }: RoomPageProps) {
 
 async function RoomContent({ params }: RoomPageProps) {
   const { id } = await params;
-  const room = findRoom(id);
+  const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/rooms/${id}`);
 
-  if (!room) {
-    notFound();
+  const data = await res.json();
+  if (!res.ok) {
+    handleApiError(data);
   }
-
-  const hotel = room.hotel;
-
+  const room: Room = data.data;
+  console.log(room);
   return (
     <main className="py-8 sm:py-10">
       <div className="container mx-auto px-4 sm:px-8">
@@ -51,44 +43,22 @@ async function RoomContent({ params }: RoomPageProps) {
 
         <div className="mt-6 grid items-start gap-8 lg:grid-cols-[minmax(0,1.5fr)_minmax(300px,0.7fr)]">
           <section>
-            <RoomGallery images={room.images} />
+            <RoomGallery mainImage={room.mainImage} images={room.imageUrls} />
 
             <div className="mt-8 flex flex-wrap items-start justify-between gap-4">
               <div>
                 <h1 className="text-3xl font-semibold text-heading sm:text-4xl">
-                  {room.roomType}
+                  {room.type}
                 </h1>
-                <p className="mt-2 text-lg text-heading/80">{hotel.name}</p>
               </div>
               <span
                 className={`rounded-full px-3 py-1 text-sm font-medium ${
-                  room.isAvailable
+                  room.status == "available"
                     ? "bg-primary/10 text-primary"
                     : "bg-orange/10 text-orange"
                 }`}
               >
-                {room.isAvailable ? "Available" : "Unavailable"}
-              </span>
-            </div>
-
-            <div
-              role="img"
-              className="mt-4 flex items-center gap-1"
-              aria-label={`Rated ${hotel.rating} out of 5`}
-            >
-              {Array.from({ length: 5 }, (_, index) => (
-                <Star
-                  key={index}
-                  aria-hidden="true"
-                  className={`h-4 w-4 ${
-                    index < Math.floor(hotel.rating)
-                      ? "fill-secondary text-secondary"
-                      : "text-paragraph"
-                  }`}
-                />
-              ))}
-              <span className="ml-1 text-sm font-medium text-heading">
-                {hotel.rating}
+                {room.status == "available" ? "Available" : "Unavailable"}
               </span>
             </div>
 
@@ -120,9 +90,9 @@ async function RoomContent({ params }: RoomPageProps) {
               </span>
             </p>
             <BookingForm
-              roomId={room._id}
+              id={room.id}
               pricePerNight={room.pricePerNight}
-              isAvailable={room.isAvailable}
+              status={room.status}
             />
           </aside>
         </div>

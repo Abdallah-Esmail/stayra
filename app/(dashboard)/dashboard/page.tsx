@@ -1,7 +1,7 @@
 // app/(dashboard)/dashboard/page.tsx
 import { Suspense } from "react";
-import { connection } from "next/server";
 
+import { getRole } from "../libs/auth";
 import { getMockBookings } from "@/components/dashboard/analytics/Booking";
 import RevenueAnalytics from "@/components/dashboard/analytics/RevenueAnalytics";
 import TotalBookingsChart from "@/components/dashboard/analytics/TotalBookingsChart";
@@ -13,7 +13,8 @@ import { getMockRecentBookings } from "@/components/dashboard/recent-bookings/re
 import StatsGrid from "@/components/dashboard/stats/StatsGrid";
 
 async function DashboardContent() {
-  await connection(); // render at request time, not at build time
+  // getRole reads cookies, so this already renders at request time
+  const { role } = await getRole();
 
   // Replace these mock calls with API/database fetches of the same shape.
   const now = new Date();
@@ -24,19 +25,31 @@ async function DashboardContent() {
 
   return (
     <div className="mx-auto max-w-7xl space-y-8">
-      <StatsGrid />
+      <StatsGrid role={role} />
 
       <div className="grid grid-cols-1 gap-5 sm:gap-6 xl:grid-cols-3">
         <TotalBookingsChart
+          // role={role}
           data={bookingsChartData}
           className="xl:col-span-2"
         />
-        <RoomAvailability data={availability} />
+        <RoomAvailability
+          //  role={role}
+          data={availability}
+        />
       </div>
 
-      <RevenueAnalytics payments={payments} now={now.toISOString()} />
+      <RevenueAnalytics
+        // role={role}
+        payments={payments}
+        now={now.toISOString()}
+      />
 
-      <RecentBookings bookings={recentBookings} limit={8} />
+      <RecentBookings
+        // role={role}
+        bookings={recentBookings}
+        limit={8}
+      />
     </div>
   );
 }

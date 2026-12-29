@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Geist, Geist_Mono } from "next/font/google";
+import StoreProvider from "./StoreProvider";
 import "./globals.css";
+import AuthInitializer from "@/components/AuthInitializer";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -31,7 +34,11 @@ export default function RootLayout({
         suppressHydrationWarning
         className="min-h-full flex flex-col bg-slate-50"
       >
-        {children}
+        <Suspense fallback={null}>
+          <StoreProvider>
+            <AuthInitializer>{children}</AuthInitializer>
+          </StoreProvider>
+        </Suspense>
       </body>
     </html>
   );

@@ -1,12 +1,13 @@
 "use client";
 
+import { useCreateBookingMutation } from "@/redux/features/bookings/bookingsApi";
 import { Check, Minus, Plus } from "lucide-react";
 import { useEffect, useState, type SyntheticEvent } from "react";
 
 type BookingFormProps = {
-  roomId: string;
+  id: string;
   pricePerNight: number;
-  isAvailable: boolean;
+  status: string;
 };
 
 const labelClass = "mb-1.5 block text-sm font-medium text-heading";
@@ -23,9 +24,9 @@ function toDateString(date: Date) {
 }
 
 export default function BookingForm({
-  roomId,
+  id,
   pricePerNight,
-  isAvailable,
+  status,
 }: BookingFormProps) {
   const [today, setToday] = useState("");
   const [checkIn, setCheckIn] = useState("");
@@ -46,7 +47,7 @@ export default function BookingForm({
       : 0;
 
   const total = nights > 0 ? nights * pricePerNight : 0;
-  const canSubmit = isAvailable && nights > 0 && guests >= 1;
+  const canSubmit = status == "available" && nights > 0 && guests >= 1;
   const nightsLabel = nights === 1 ? "night" : "nights";
 
   function handleCheckIn(value: string) {
@@ -59,14 +60,24 @@ export default function BookingForm({
     setGuests(Math.max(1, next));
     setSubmitted(false);
   }
+  const [createBooking, { isLoading, error }] = useCreateBookingMutation();
 
-  function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
+  async function handleSubmit(e: SyntheticEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!canSubmit) return;
+    if (!canSubmit || isLoading) return;
 
-    // TODO: send the booking request to your API.
-    console.log({ roomId, checkIn, checkOut, guests, nights, total });
-    setSubmitted(true);
+    try {
+      await createBooking({
+        roomId: id,
+        checkIn,
+        checkOut,
+        guestsCount: Number(guests),
+      }).unwrap();
+      setSubmitted(true);
+    } catch (err) {
+      // `error` from the hook is also set, so you can render it in the UI
+      console.error("Booking failed", err);
+    }
   }
 
   return (
@@ -74,7 +85,7 @@ export default function BookingForm({
       className="mt-6 space-y-5 rounded-2xl border border-gray-100 bg-white p-5 shadow-sm"
       onSubmit={handleSubmit}
     >
-      {!isAvailable && (
+      {status !== "available" && (
         <p
           role="alert"
           className="rounded-xl bg-red-50 px-3.5 py-2.5 text-sm text-red-700"
@@ -96,7 +107,7 @@ export default function BookingForm({
             value={checkIn}
             onChange={(e) => handleCheckIn(e.target.value)}
             required
-            disabled={!isAvailable}
+            disabled={status !== "available"}
             className={inputClass}
           />
         </div>
@@ -116,7 +127,7 @@ export default function BookingForm({
               setSubmitted(false);
             }}
             required
-            disabled={!isAvailable}
+            disabled={status !== "available"}
             className={inputClass}
           />
         </div>
@@ -131,7 +142,7 @@ export default function BookingForm({
             type="button"
             aria-label="Decrease guests"
             onClick={() => changeGuests(guests - 1)}
-            disabled={!isAvailable || guests <= 1}
+            disabled={status !== "available" || guests <= 1}
             className={stepperBtnClass}
           >
             <Minus className="h-4 w-4" aria-hidden="true" />
@@ -143,14 +154,14 @@ export default function BookingForm({
             min={1}
             value={guests}
             onChange={(e) => changeGuests(Number(e.target.value) || 1)}
-            disabled={!isAvailable}
+            disabled={status !== "available"}
             className={`${inputClass} text-center [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none`}
           />
           <button
             type="button"
             aria-label="Increase guests"
             onClick={() => changeGuests(guests + 1)}
-            disabled={!isAvailable}
+            disabled={status !== "available"}
             className={stepperBtnClass}
           >
             <Plus className="h-4 w-4" aria-hidden="true" />
@@ -178,7 +189,7 @@ export default function BookingForm({
         disabled={!canSubmit}
         className="w-full rounded-xl bg-primary px-6 py-3 text-sm font-semibold text-white shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-primary/25 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100"
       >
-        {isAvailable ? "Book now" : "Not available"}
+        {status === "available" ? "Book now" : "Not available"}
       </button>
 
       {submitted && (

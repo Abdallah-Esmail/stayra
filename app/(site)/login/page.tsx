@@ -1,39 +1,44 @@
 "use client";
 
+import { useLoginUserMutation } from "@/redux/features/auth/authApi";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React from "react";
+import { useAppDispatch } from "@/lib/hooks";
+import { setCredentials } from "@/redux/features/auth/authSlice";
+import { handleApiError } from "@/utils/handleApiError";
 
 const inputClass =
   "h-11 w-full rounded-xl border border-slate-200 bg-white pl-10 pr-3 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-400 hover:border-blue-200 focus:border-blue-300 focus:outline-none focus:ring-2 focus:ring-blue-600/20";
 
 function Login() {
+  const router = useRouter();
   const [formData, setFormData] = React.useState({
     email: "",
     password: "",
   });
+  const [loginUser, { isLoading }] = useLoginUserMutation();
+  const dispatch = useAppDispatch();
   const [showPassword, setShowPassword] = React.useState(false);
-  const [submitting, setSubmitting] = React.useState(false);
-  const [error, setError] = React.useState("");
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError("");
-    setSubmitting(true);
+
     try {
-      // TODO: call your auth API / signIn() here, then redirect (e.g. router.push("/dashboard")).
-    } catch {
-      setError("Invalid email or password. Please try again.");
-    } finally {
-      setSubmitting(false);
+      const response = await loginUser(formData).unwrap();
+
+      dispatch(setCredentials(response));
+      router.replace("/");
+    } catch (err) {
+      handleApiError(err, "Invalid email or password. Please try again.");
     }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (error) setError("");
   };
 
   return (
@@ -57,15 +62,6 @@ function Login() {
       <p className="mt-1 text-center text-sm text-slate-500">
         Please sign in to continue
       </p>
-
-      {error && (
-        <p
-          role="alert"
-          className="mt-5 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-sm text-red-700"
-        >
-          {error}
-        </p>
-      )}
 
       <div className="mt-6 space-y-4">
         <div>
@@ -144,10 +140,10 @@ function Login() {
 
       <button
         type="submit"
-        disabled={submitting}
+        disabled={isLoading}
         className="mt-6 h-11 w-full rounded-xl bg-blue-600 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {submitting ? "Signing in…" : "Login"}
+        {isLoading ? "Signing in…" : "Login"}
       </button>
 
       <p className="mt-5 text-center text-sm text-slate-500">

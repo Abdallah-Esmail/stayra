@@ -1,6 +1,5 @@
-import CancelBookingButton from "@/components/CancelBookingButton";
+import CancelBookingButton from "@/components/bookings/CancelBookingButton";
 import { bookingData } from "@/public/assets";
-
 import {
   Calendar,
   Users,

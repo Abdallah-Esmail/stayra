@@ -16,14 +16,20 @@ interface SidebarLink {
   icon: LucideIcon;
 }
 
-const sidebarLinks: SidebarLink[] = [
+const adminSidebarLinks: SidebarLink[] = [
+  { name: "Dashboard", path: "/dashboard", icon: LayoutGrid },
+  { name: "Rooms", path: "/dashboard/rooms", icon: DoorOpen },
+  { name: "Bookings", path: "/dashboard/bookings", icon: CalendarArrowRight },
+  { name: "Customers", path: "/dashboard/customers", icon: User },
+];
+const ownerSidebarLinks: SidebarLink[] = [
   { name: "Dashboard", path: "/dashboard", icon: LayoutGrid },
   { name: "Rooms", path: "/dashboard/rooms", icon: DoorOpen },
   { name: "Bookings", path: "/dashboard/bookings", icon: CalendarArrowRight },
   { name: "Customers", path: "/dashboard/customers", icon: User },
 ];
 
-const Sidebar = () => {
+const Sidebar = ({ role }: { role: string }) => {
   const pathname = usePathname();
 
   return (
@@ -32,37 +38,39 @@ const Sidebar = () => {
         aria-label="Dashboard navigation"
         className="flex flex-col gap-1 p-2 md:p-3"
       >
-        {sidebarLinks.map(({ name, path, icon: Icon }) => {
-          // "/dashboard" must match exactly, otherwise it would stay active on every sub-page.
-          const isActive =
-            path === "/dashboard"
-              ? pathname === path
-              : pathname === path || pathname.startsWith(`${path}/`);
+        {(role === "admin" ? adminSidebarLinks : ownerSidebarLinks).map(
+          ({ name, path, icon: Icon }) => {
+            // "/dashboard" must match exactly, otherwise it would stay active on every sub-page.
+            const isActive =
+              path === "/dashboard"
+                ? pathname === path
+                : pathname === path || pathname.startsWith(`${path}/`);
 
-          return (
-            <Link
-              key={path}
-              href={path}
-              title={name}
-              aria-current={isActive ? "page" : undefined}
-              className={`group flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 md:justify-start ${
-                isActive
-                  ? "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100"
-                  : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-              }`}
-            >
-              <Icon
-                className={`h-5 w-5 shrink-0 transition-colors ${
+            return (
+              <Link
+                key={path}
+                href={path}
+                title={name}
+                aria-current={isActive ? "page" : undefined}
+                className={`group flex items-center justify-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 md:justify-start ${
                   isActive
-                    ? "text-blue-600"
-                    : "text-slate-400 group-hover:text-slate-600"
+                    ? "bg-blue-50 text-blue-700 ring-1 ring-inset ring-blue-100"
+                    : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
                 }`}
-                aria-hidden="true"
-              />
-              <span className="hidden md:block">{name}</span>
-            </Link>
-          );
-        })}
+              >
+                <Icon
+                  className={`h-5 w-5 shrink-0 transition-colors ${
+                    isActive
+                      ? "text-blue-600"
+                      : "text-slate-400 group-hover:text-slate-600"
+                  }`}
+                  aria-hidden="true"
+                />
+                <span className="hidden md:block">{name}</span>
+              </Link>
+            );
+          },
+        )}
       </nav>
     </aside>
   );

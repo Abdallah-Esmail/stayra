@@ -1,7 +1,7 @@
-import Hero from "@/components/Hero";
-import NewsLetter from "@/components/NewsLetter";
-import PopularRooms from "@/components/PopularRooms";
-import Testimonials from "@/components/Testimonials";
+import Hero from "@/components/home/Hero";
+import NewsLetter from "@/components/home/NewsLetter";
+import PopularRooms from "@/components/home/PopularRooms";
+import Testimonials from "@/components/home/Testimonials";
 
 export default function Home() {
   return (

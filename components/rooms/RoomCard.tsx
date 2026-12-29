@@ -4,26 +4,7 @@ import { ImageOff } from "lucide-react";
 import { motion } from "motion/react";
 import Image from "next/image";
 import Link from "next/link";
-
-interface Hotel {
-  name: string;
-  [key: string]: unknown;
-}
-
-export interface Room {
-  _id: string;
-  hotel?: Hotel;
-  roomType: string;
-  pricePerNight: number;
-  description?: string;
-  amenities?: string[];
-  images?: string[];
-  isAvailable: boolean;
-  createdAt?: string;
-  updatedAt?: string;
-  __v?: number;
-}
-
+import { Room } from "@/types/room.type";
 interface RoomCardProps {
   room: Room;
   className?: string;
@@ -39,17 +20,16 @@ const priceFormatter = new Intl.NumberFormat("en-US", {
 
 const RoomCard = ({ room, className = "" }: RoomCardProps) => {
   const {
-    _id,
-    hotel,
-    roomType,
+    id,
+    type,
     pricePerNight,
     description,
     amenities = [],
-    images = [],
-    isAvailable,
+    mainImage,
+    status,
   } = room;
 
-  const cover = images[0];
+  const cover = mainImage;
   const visibleAmenities = amenities.slice(0, MAX_AMENITIES);
   const extraAmenities = amenities.length - visibleAmenities.length;
 
@@ -64,7 +44,7 @@ const RoomCard = ({ room, className = "" }: RoomCardProps) => {
         {cover ? (
           <Image
             src={cover}
-            alt={`${roomType} photo`}
+            alt={`${type} photo`}
             fill
             sizes="(min-width: 1024px) 384px, (min-width: 640px) 50vw, 100vw"
             className="object-cover transition-transform duration-500 group-hover:scale-105"
@@ -77,20 +57,17 @@ const RoomCard = ({ room, className = "" }: RoomCardProps) => {
 
         <span className="absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full bg-white/90 px-2.5 py-1 text-xs font-medium text-slate-700 shadow-sm backdrop-blur">
           <span
-            className={`h-1.5 w-1.5 rounded-full ${isAvailable ? "bg-emerald-500" : "bg-slate-400"}`}
+            className={`h-1.5 w-1.5 rounded-full ${status == "available" ? "bg-emerald-500" : "bg-slate-400"}`}
             aria-hidden="true"
           />
-          {isAvailable ? "Available" : "Unavailable"}
+          {status == "available" ? "Available" : "Under maintenance"}
         </span>
       </div>
 
       {/* Content */}
       <div className="flex flex-1 flex-col p-5">
-        {hotel?.name && (
-          <p className="text-xs font-medium text-slate-500">{hotel.name}</p>
-        )}
         <h3 className="mt-0.5 text-lg font-semibold tracking-tight text-slate-900">
-          {roomType}
+          {type}
         </h3>
 
         {description && (
@@ -126,7 +103,7 @@ const RoomCard = ({ room, className = "" }: RoomCardProps) => {
           </p>
 
           <Link
-            href={`/rooms/${_id}`}
+            href={`/rooms/${id}`}
             className="inline-flex items-center justify-center rounded-xl bg-primary px-4 py-2 text-sm font-medium text-white shadow-sm transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
           >
             Show Details

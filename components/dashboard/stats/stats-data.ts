@@ -20,8 +20,21 @@ export type StatTone =
   | "cyan"
   | "slate";
 
+export type StatKey =
+  | "totalRooms"
+  | "availableRooms"
+  | "totalBookings"
+  | "pendingBookings"
+  | "totalRevenue"
+  | "checkInsLast365Days"
+  | "checkOutsLast365Days"
+  | "total-customers"
+  | "new-customers"
+  | "returning-customers"
+  | "active-guests";
+
 export interface StatItem {
-  id: string;
+  id: StatKey;
   title: string;
   description: string;
   value: number;
@@ -32,72 +45,60 @@ export interface StatItem {
   wide?: boolean;
 }
 
-/**
- * Mock data. Replace `value` with figures from your API / database:
- * - Total Revenue: sum of payments where status === "SUCCESS" only.
- * - Check-ins / Check-outs: counted over the last 365 days.
- */
-export const statsData: StatItem[] = [
+export const statsData: Omit<StatItem, "value">[] = [
   {
-    id: "total-rooms",
+    id: "totalRooms",
     title: "Total Rooms",
     description: "All rooms in the property",
-    value: 120,
     format: "number",
     icon: BedDouble,
     tone: "blue",
   },
   {
-    id: "available-rooms",
+    id: "availableRooms",
     title: "Available Rooms",
     description: "Open for booking today",
-    value: 34,
     format: "number",
     icon: DoorOpen,
     tone: "emerald",
   },
   {
-    id: "total-bookings",
+    id: "totalBookings",
     title: "Total Bookings",
     description: "All bookings to date",
-    value: 2486,
     format: "number",
     icon: CalendarCheck,
     tone: "indigo",
   },
   {
-    id: "pending-bookings",
+    id: "pendingBookings",
     title: "Pending Bookings",
     description: "Waiting for confirmation",
-    value: 18,
     format: "number",
     icon: Clock,
     tone: "amber",
   },
   {
-    id: "total-revenue",
+    id: "totalRevenue",
     title: "Total Revenue",
     description: "Successful payments only",
-    value: 412850,
     format: "currency",
     icon: Wallet,
     tone: "sky",
     wide: true,
   },
   {
-    id: "checkins-365",
+    id: "checkInsLast365Days",
     title: "Check-ins Last 365 Days",
     description: "Guests who arrived",
-    value: 1932,
     format: "number",
     icon: LogIn,
     tone: "cyan",
   },
   {
-    id: "checkouts-365",
+    id: "checkOutsLast365Days",
     title: "Check-outs Last 365 Days",
     description: "Guests who departed",
-    value: 1874,
     format: "number",
     icon: LogOut,
     tone: "slate",

@@ -1,9 +1,15 @@
 "use client";
 
-import { Eye, EyeOff, Lock, Mail, UserRound } from "lucide-react";
+import { useSignupMutation } from "@/redux/features/auth/authApi";
+import { Eye, EyeOff, Lock, Mail, Phone, UserRound } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import React from "react";
+import toast from "react-hot-toast";
+import { useAppDispatch } from "@/lib/hooks";
+import { setCredentials } from "@/redux/features/auth/authSlice";
+import { handleApiError } from "@/utils/handleApiError";
 
 const MIN_PASSWORD_LENGTH = 8;
 
@@ -14,33 +20,57 @@ const iconClass =
 const labelClass = "mb-1.5 block text-sm font-medium text-slate-700";
 
 function Signup() {
+  const router = useRouter();
+  const dispatch = useAppDispatch();
+  const [signup, { isLoading }] = useSignupMutation();
   const [formData, setFormData] = React.useState({
     firstName: "",
     lastName: "",
+    phone: "",
     email: "",
     password: "",
+    passwordConfirmation: "",
   });
   const [showPassword, setShowPassword] = React.useState(false);
-  const [submitting, setSubmitting] = React.useState(false);
-  const [error, setError] = React.useState("");
+
+  const passwordsMismatch =
+    formData.passwordConfirmation !== "" &&
+    formData.password !== formData.passwordConfirmation;
 
   const handleSubmit = async (e: React.SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
-    setError("");
-    setSubmitting(true);
+
+    if (formData.password !== formData.passwordConfirmation) {
+      toast.error("Passwords do not match");
+      return;
+    }
+
     try {
-      // TODO: call your register API here, then redirect (e.g. router.push("/login")).
-    } catch {
-      setError("We couldn't create your account. Please try again.");
-    } finally {
-      setSubmitting(false);
+      const response = await signup({
+        firstName: formData.firstName.trim(),
+        lastName: formData.lastName.trim(),
+        phone: formData.phone.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
+        passwordConfirmation: formData.passwordConfirmation,
+      }).unwrap();
+
+      if (response?.token) {
+        // The API logged the user in: save the session and go to the app
+        dispatch(setCredentials(response));
+        router.replace("/");
+      } else {
+        toast.success("Account created, please log in");
+        router.replace("/login");
+      }
+    } catch (err) {
+      handleApiError(err, "We couldn't create your account. Please try again.");
     }
   };
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
-    if (error) setError("");
   };
 
   return (
@@ -64,15 +94,6 @@ function Signup() {
       <p className="mt-1 text-center text-sm text-slate-500">
         Sign up to start booking your stay
       </p>
-
-      {error && (
-        <p
-          role="alert"
-          className="mt-5 rounded-xl border border-red-100 bg-red-50 px-3 py-2.5 text-sm text-red-700"
-        >
-          {error}
-        </p>
-      )}
 
       <div className="mt-6 space-y-4">
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -114,6 +135,27 @@ function Signup() {
                 required
               />
             </div>
+          </div>
+        </div>
+
+        <div>
+          <label htmlFor="phone" className={labelClass}>
+            Phone number
+          </label>
+          <div className="relative">
+            <Phone className={iconClass} aria-hidden="true" />
+            <input
+              id="phone"
+              type="tel"
+              inputMode="tel"
+              name="phone"
+              placeholder="01012345678"
+              autoComplete="tel"
+              className={inputClass}
+              value={formData.phone}
+              onChange={handleChange}
+              required
+            />
           </div>
         </div>
 
@@ -174,14 +216,52 @@ function Signup() {
             At least {MIN_PASSWORD_LENGTH} characters.
           </p>
         </div>
+
+        <div>
+          <label htmlFor="passwordConfirmation" className={labelClass}>
+            Confirm password
+          </label>
+          <div className="relative">
+            <Lock className={iconClass} aria-hidden="true" />
+            <input
+              id="passwordConfirmation"
+              type={showPassword ? "text" : "password"}
+              name="passwordConfirmation"
+              placeholder="Re-enter your password"
+              autoComplete="new-password"
+              minLength={MIN_PASSWORD_LENGTH}
+              aria-invalid={passwordsMismatch}
+              aria-describedby={
+                passwordsMismatch ? "password-confirm-error" : undefined
+              }
+              className={`${inputClass} ${
+                passwordsMismatch
+                  ? "border-red-300 hover:border-red-300 focus:border-red-400 focus:ring-red-500/20"
+                  : ""
+              }`}
+              value={formData.passwordConfirmation}
+              onChange={handleChange}
+              required
+            />
+          </div>
+          {passwordsMismatch && (
+            <p
+              id="password-confirm-error"
+              role="alert"
+              className="mt-1.5 text-xs text-red-600"
+            >
+              Passwords do not match.
+            </p>
+          )}
+        </div>
       </div>
 
       <button
         type="submit"
-        disabled={submitting}
+        disabled={isLoading}
         className="mt-6 h-11 w-full rounded-xl bg-blue-600 text-sm font-medium text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {submitting ? "Creating account…" : "Sign up"}
+        {isLoading ? "Creating account…" : "Sign up"}
       </button>
 
       <p className="mt-5 text-center text-sm text-slate-500">
