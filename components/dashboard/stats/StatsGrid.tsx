@@ -7,7 +7,7 @@ export default async function StatsGrid({ role }: { role: string }) {
   const token = cookieStore.get("token")?.value;
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/admin-dashboard/stats`,
+    `${process.env.NEXT_PUBLIC_API_URL}/${role == "admin" ? "admin" : "owner"}-dashboard/stats`,
     {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",

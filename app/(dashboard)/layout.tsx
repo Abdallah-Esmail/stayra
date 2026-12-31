@@ -2,7 +2,7 @@
 import { Suspense } from "react";
 import Sidebar from "@/components/dashboard/Sidebar";
 import TopBar from "@/components/dashboard/TopBar";
-import { getRole } from "./libs/auth";
+import { getRole } from "./libs/role";
 export type Role = "customer" | "hotel_owner" | "admin";
 
 export default function DashboardLayout({
