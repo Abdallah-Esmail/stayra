@@ -3,7 +3,6 @@ import Link from "next/link";
 
 import LogoutBtn from "./LogoutBtn";
 const TopBar = ({ role }: { role: string }) => {
-  console.log(role);
   return (
     <header className="sticky top-0 z-30 flex h-[57px] items-center justify-between border-b border-slate-200 bg-white px-4 md:px-8">
       <Link

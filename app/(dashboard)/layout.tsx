@@ -18,8 +18,7 @@ export default function DashboardLayout({
 }
 
 async function DashboardShell({ children }: { children: React.ReactNode }) {
-  const { role } = await getRole();
-
+  const role = await getRole();
   return (
     <>
       <TopBar role={role} />

@@ -5,7 +5,7 @@ import { redirect } from "next/navigation";
 
 export type Role = "customer" | "hotel_owner" | "admin";
 
-export const getRole = cache(async (): Promise<{ role: Role }> => {
+export const getRole = cache(async (): Promise<string> => {
   const cookieStore = await cookies();
   const token = cookieStore.get("token")?.value;
 
