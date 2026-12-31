@@ -65,7 +65,6 @@ const BookingsList = async () => {
     handleApiError(data);
   }
   const bookings: BookingWithRoom[] = data.data;
-  console.log(bookings);
   return (
     <>
       {/* Bookings List */}

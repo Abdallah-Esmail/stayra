@@ -29,7 +29,6 @@ async function RoomContent({ params }: RoomPageProps) {
     handleApiError(data);
   }
   const room: Room = data.data;
-  console.log(room);
   return (
     <main className="py-8 sm:py-10">
       <div className="container mx-auto px-4 sm:px-8">
