@@ -1,7 +1,7 @@
 // app/(dashboard)/dashboard/page.tsx
 import { Suspense } from "react";
 
-import { getRole } from "../libs/role";
+import { getRole } from "../../../components/role";
 import RevenueAnalytics from "@/components/dashboard/analytics/RevenueAnalytics";
 import TotalBookingsChart from "@/components/dashboard/analytics/TotalBookingsChart";
 import RoomAvailability from "@/components/dashboard/availability/RoomAvailability";
