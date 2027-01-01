@@ -3,12 +3,12 @@ const compactFormatter = new Intl.NumberFormat("en-US", {
   notation: "compact",
   maximumFractionDigits: 1,
 });
-// UTC everywhere so server and client render identical output (no hydration mismatch).
+// Fixed time zone: server and client render the same output (no hydration mismatch).
 const dateFormatter = new Intl.DateTimeFormat("en-US", {
   month: "short",
   day: "numeric",
   year: "numeric",
-  timeZone: "UTC",
+  timeZone: "Africa/Cairo", // same as DASHBOARD_TIMEZONE
 });
 
 export const formatNumber = (value: number) => numberFormatter.format(value);
@@ -26,4 +26,7 @@ const currencyFormatter = new Intl.NumberFormat("en-US", {
 export const formatCurrency = (value: number) =>
   currencyFormatter.format(Math.round(value));
 
-export const formatDate = (iso: string) => dateFormatter.format(new Date(iso));
+export const formatDate = (iso: string) => {
+  const date = new Date(iso);
+  return Number.isNaN(date.getTime()) ? "—" : dateFormatter.format(date);
+};
