@@ -31,6 +31,7 @@ function Login() {
 
       dispatch(setCredentials(response));
       router.replace("/");
+      router.refresh();
     } catch (err) {
       handleApiError(err, "Invalid email or password. Please try again.");
     }

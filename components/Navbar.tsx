@@ -1,37 +1,59 @@
-"use client";
-
-import { useEffect, useState } from "react";
-import { type RootState } from "@/lib/store";
 import { CalendarCheck, LogOut, Menu, X } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { setAuth } from "@/redux/features/auth/authSlice";
-import { useDispatch, useSelector } from "react-redux";
-import Cookies from "js-cookie";
+import { cookies } from "next/headers";
+import LogoutButton from "./LogoutButton";
+
+export type Role = "customer" | "hotel_owner" | "admin";
+
 const navLinks = [
   { name: "Home", path: "/" },
-  { name: "Rooms", path: "/rooms" },
+  { name: "Hotels", path: "/hotels" },
+  { name: "Profile", path: "/profile" },
   { name: "About", path: "/about" },
+  { name: "Dashboard", path: "/dashboard" },
 ];
 
-function Navbar() {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [mounted, setMounted] = useState(false);
-  useEffect(() => setMounted(true), []);
+async function Navbar() {
+  const token = (await cookies()).get("token")?.value;
+  let role: Role | null = null;
 
-  const isAuthState = useSelector((state: RootState) => state.auth.isAuth);
-  const isAuth = mounted && isAuthState;
-  const dispatch = useDispatch();
+  if (token) {
+    const res = await fetch(`${process.env.NEXT_PUBLIC_API_URL}/users/getMe`, {
+      headers: { Authorization: `Bearer ${token}` },
+      cache: "no-store",
+    });
 
-  const handleLogout = () => {
-    Cookies.remove("token");
-    dispatch(setAuth(false));
-    setIsMenuOpen(false);
-  };
+    if (res.ok) {
+      const { data } = await res.json();
+      role = data.role;
+    }
+  }
+
+  const isAuth = role !== null;
+
+  const links = navLinks.filter((link) => {
+    if (!isAuth) {
+      return link.path !== "/profile" && link.path !== "/dashboard";
+    }
+
+    if (role === "admin" || role === "hotel_owner") {
+      return link.path !== "/profile";
+    }
+
+    return link.path !== "/dashboard";
+  });
 
   return (
     <nav className="sticky top-0 left-0 z-50 w-full border-b border-[#E3E8F2] bg-white">
       <div className="container mx-auto flex items-center justify-between px-8 py-4 transition-all duration-500 md:px-16 lg:px-24 xl:px-32">
+        <input
+          id="mobile-menu"
+          type="checkbox"
+          aria-label="Toggle menu"
+          className="peer sr-only"
+        />
+
         {/* Logo */}
         <Link href="/" className="flex items-center gap-2">
           <Image
@@ -46,7 +68,7 @@ function Navbar() {
 
         {/* Desktop Nav */}
         <div className="hidden items-center gap-4 md:flex lg:gap-8">
-          {navLinks.map((link) => (
+          {links.map((link) => (
             <Link
               key={link.path}
               href={link.path}
@@ -70,14 +92,9 @@ function Navbar() {
               >
                 <CalendarCheck size={24} />
               </Link>
-              <button
-                onClick={handleLogout}
-                aria-label="Logout"
-                title="Logout"
-                className="cursor-pointer rounded-full p-2 text-heading transition hover:bg-gray-100"
-              >
+              <LogoutButton className="cursor-pointer rounded-full p-2 text-heading transition hover:bg-gray-100">
                 <LogOut size={24} />
-              </button>
+              </LogoutButton>
             </>
           ) : (
             <Link
@@ -91,63 +108,49 @@ function Navbar() {
 
         {/* Mobile Menu Button */}
         <div className="flex items-center gap-3 md:hidden">
-          <Menu
-            onClick={() => setIsMenuOpen(!isMenuOpen)}
-            className="cursor-pointer text-heading"
-            strokeWidth={3}
-            size={28}
-          />
+          <label htmlFor="mobile-menu">
+            <Menu
+              className="cursor-pointer text-heading"
+              strokeWidth={3}
+              size={28}
+            />
+          </label>
         </div>
 
         {/* Mobile Menu */}
-        <div
-          className={`fixed top-0 left-0 flex h-screen w-full flex-col items-center justify-center gap-6 bg-white text-base font-medium text-heading transition-all duration-500 md:hidden ${
-            isMenuOpen ? "translate-x-0" : "-translate-x-full"
-          }`}
-        >
-          <X
-            className="absolute top-4 right-4 cursor-pointer text-heading"
-            onClick={() => setIsMenuOpen(false)}
-            strokeWidth={3}
-            size={28}
-          />
+        <div className="fixed top-0 left-0 flex h-screen w-full -translate-x-full flex-col items-center justify-center gap-6 bg-white text-base font-medium text-heading transition-all duration-500 peer-checked:translate-x-0 md:hidden">
+          <label htmlFor="mobile-menu" className="absolute top-4 right-4">
+            <X
+              className="cursor-pointer text-heading"
+              strokeWidth={3}
+              size={28}
+            />
+          </label>
 
-          {navLinks.map((link) => (
-            <Link
-              key={link.path}
-              href={link.path}
-              onClick={() => setIsMenuOpen(false)}
-            >
+          {links.map((link) => (
+            <a key={link.path} href={link.path}>
               {link.name}
-            </Link>
+            </a>
           ))}
 
           {isAuth ? (
             <>
-              <Link
-                href="/myBookings"
-                onClick={() => setIsMenuOpen(false)}
-                className="flex items-center gap-2"
-              >
-                <CalendarCheck size={22} />
-                My Bookings
-              </Link>
-              <button
-                onClick={handleLogout}
-                className="flex cursor-pointer items-center gap-2"
-              >
-                <LogOut size={22} />
-                Logout
-              </button>
+              <div className="flex gap-8 mt-2">
+                <a href="/myBookings" className="flex items-center gap-2">
+                  <CalendarCheck size={28} />
+                </a>
+                <LogoutButton className="flex cursor-pointer items-center gap-2">
+                  <LogOut size={28} />
+                </LogoutButton>
+              </div>
             </>
           ) : (
-            <Link
+            <a
               href="/login"
-              onClick={() => setIsMenuOpen(false)}
               className="rounded-full bg-primary px-8 py-2.5 text-white transition-all duration-500 hover:bg-primary-hover"
             >
               Login
-            </Link>
+            </a>
           )}
         </div>
       </div>

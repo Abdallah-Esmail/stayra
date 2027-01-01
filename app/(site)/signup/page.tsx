@@ -59,6 +59,7 @@ function Signup() {
         // The API logged the user in: save the session and go to the app
         dispatch(setCredentials(response));
         router.replace("/");
+        router.refresh();
       } else {
         toast.success("Account created, please log in");
         router.replace("/login");
