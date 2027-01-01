@@ -4,7 +4,6 @@ import { Suspense } from "react";
 import { getRole } from "../libs/role";
 import RevenueAnalytics from "@/components/dashboard/analytics/RevenueAnalytics";
 import TotalBookingsChart from "@/components/dashboard/analytics/TotalBookingsChart";
-import { getMockAnalyticsData } from "@/components/dashboard/analytics/analytics-mock";
 import RoomAvailability from "@/components/dashboard/availability/RoomAvailability";
 import RecentBookings from "@/components/dashboard/recent-bookings/RecentBookings";
 import { getMockRecentBookings } from "@/components/dashboard/recent-bookings/recent-bookings-data";
@@ -18,7 +17,6 @@ async function DashboardContent() {
   // Wait for an actual request before reading the current time
   await connection();
   const now = new Date();
-  const { payments } = getMockAnalyticsData(now);
   const recentBookings = getMockRecentBookings(now);
   return (
     <div className="mx-auto max-w-7xl space-y-8">
@@ -29,11 +27,7 @@ async function DashboardContent() {
         <RoomAvailability role={role} />
       </div>
 
-      <RevenueAnalytics
-        // role={role}
-        payments={payments}
-        now={now.toISOString()}
-      />
+      <RevenueAnalytics role={role} />
 
       <RecentBookings
         // role={role}
