@@ -3,18 +3,10 @@
 import { Pie, PieChart, ResponsiveContainer } from "recharts";
 import DashboardCard from "@/components/dashboard/DashboardCard";
 import { formatDate, formatNumber } from "@/components/dashboard/format";
-
-export interface RoomAvailabilityData {
-  date: string;
-  totalRooms: number;
-  available: number;
-  occupied: number;
-  reserved: number;
-  occupancyRate: number;
-}
+import { RoomAvailability } from "./RoomAvailability";
 
 interface RoomAvailabilityChartProps {
-  data: RoomAvailabilityData;
+  data: RoomAvailability;
   className?: string;
 }
 
@@ -33,9 +25,10 @@ export default function RoomAvailabilityChart({
   data,
   className = "",
 }: RoomAvailabilityChartProps) {
-  const { date, totalRooms, available, occupied, reserved, occupancyRate } =
-    data;
+  const { date, totalRooms, available, occupied, reserved } = data;
   const other = Math.max(0, totalRooms - available - occupied - reserved);
+  const occupancyRate =
+    totalRooms > 0 ? Math.round((occupied / totalRooms) * 100) : 0;
   const segments = [
     {
       label: "Available",

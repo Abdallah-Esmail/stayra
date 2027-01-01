@@ -6,18 +6,9 @@ import RevenueAnalytics from "@/components/dashboard/analytics/RevenueAnalytics"
 import TotalBookingsChart from "@/components/dashboard/analytics/TotalBookingsChart";
 import RoomAvailability from "@/components/dashboard/availability/RoomAvailability";
 import RecentBookings from "@/components/dashboard/recent-bookings/RecentBookings";
-import { getMockRecentBookings } from "@/components/dashboard/recent-bookings/recent-bookings-data";
 import StatsGrid from "@/components/dashboard/stats/StatsGrid";
-import { connection } from "next/server";
 async function DashboardContent() {
-  // getRole reads cookies, so this already renders at request time
   const role = await getRole();
-
-  // Replace these mock calls with API/database fetches of the same shape.
-  // Wait for an actual request before reading the current time
-  await connection();
-  const now = new Date();
-  const recentBookings = getMockRecentBookings(now);
   return (
     <div className="mx-auto max-w-7xl space-y-8">
       <StatsGrid role={role} />
@@ -29,11 +20,7 @@ async function DashboardContent() {
 
       <RevenueAnalytics role={role} />
 
-      <RecentBookings
-        // role={role}
-        bookings={recentBookings}
-        limit={8}
-      />
+      <RecentBookings role={role} />
     </div>
   );
 }

@@ -1,8 +1,16 @@
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
-import RoomAvailabilityChart, {
-  type RoomAvailabilityData,
-} from "./RoomAvailabilityChart";
+import RoomAvailabilityChart from "./RoomAvailabilityChart";
+
+export interface RoomAvailability {
+  date: string;
+  totalRooms: number;
+  available: number;
+  occupied: number;
+  reserved: number;
+  /** ISO timestamp of the snapshot. */
+  updatedAt: string;
+}
 
 interface RoomAvailabilityProps {
   role: string;
@@ -11,7 +19,7 @@ interface RoomAvailabilityProps {
 
 interface ApiResponse {
   status: string;
-  data: RoomAvailabilityData;
+  data: RoomAvailability;
 }
 
 export default async function RoomAvailability({
@@ -22,7 +30,7 @@ export default async function RoomAvailability({
   if (!token) redirect("/login");
 
   const res = await fetch(
-    `${process.env.NEXT_PUBLIC_API_URL}/${role}-dashboard/room-availability`,
+    `${process.env.NEXT_PUBLIC_API_URL}/${role === "admin" ? "admin" : "owner"}-dashboard/room-availability`,
     {
       headers: { Authorization: `Bearer ${token}` },
       cache: "no-store",
